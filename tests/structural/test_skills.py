@@ -64,8 +64,21 @@ def test_aleph_artifacts_skill_contract(skills_dir):
     compact_text = compact.read_text(encoding="utf-8")
     assert len(full_text.encode("utf-8")) <= 5120
     assert len(compact_text.encode("utf-8")) <= 2048
-    for tok in ("Cujgel", "roadmap", "monorepo-roadmap", "propagate", "interpath:artifact-gen"):
+    for tok in (
+        "Cujgel",
+        "docs/${module}-roadmap.md",
+        "docs/PRD.md",
+        "docs/${module}-vision.md",
+        "CHANGELOG.md",
+        "docs/STATUS.md",
+        "Always overwrite the canonical path",
+        "Roadmap Bead Consistency Check",
+        "bd show <id>",
+        "interpath:artifact-gen",
+    ):
         assert tok in full_text, f"aleph-artifacts missing {tok!r}"
+    assert "Always overwrite the single canonical path" in compact_text
+    assert "docs/PRD.md" in compact_text and "docs/STATUS.md" in compact_text
     for p in (full, compact):
         txt = p.read_text(encoding="utf-8")
         assert not re.search(r"/(?:home|Users|root)/[A-Za-z0-9._-]+/", txt)
