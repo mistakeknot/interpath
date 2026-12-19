@@ -20,8 +20,8 @@ def test_skill_count(skills_dir):
         d for d in skills_dir.iterdir()
         if d.is_dir() and (d / "SKILL.md").exists()
     )
-    assert len(dirs) == 1, (
-        f"Expected 1 skill, found {len(dirs)}: {[d.name for d in dirs]}"
+    assert len(dirs) == 2, (
+        f"Expected 2 skills (aleph-artifacts + artifact-gen), found {len(dirs)}: {[d.name for d in dirs]}"
     )
 
 
@@ -51,3 +51,25 @@ def test_artifact_gen_references_exist(skills_dir):
     expected = ["source-catalog.md", "output-templates.md"]
     for name in expected:
         assert (refs_dir / name).exists(), f"Missing reference: {name}"
+
+
+def test_aleph_artifacts_skill_contract(skills_dir):
+    """aleph-artifacts stays under budget, decouples CUJ to Cujgel, and resolves all links."""
+    import re
+
+    aa = skills_dir / "aleph-artifacts"
+    full = aa / "SKILL.md"
+    compact = aa / "SKILL-compact.md"
+    full_text = full.read_text(encoding="utf-8")
+    compact_text = compact.read_text(encoding="utf-8")
+    assert len(full_text.encode("utf-8")) <= 5120
+    assert len(compact_text.encode("utf-8")) <= 2048
+    for tok in ("Cujgel", "roadmap", "monorepo-roadmap", "propagate", "interpath:artifact-gen"):
+        assert tok in full_text, f"aleph-artifacts missing {tok!r}"
+    for p in (full, compact):
+        txt = p.read_text(encoding="utf-8")
+        assert not re.search(r"/(?:home|Users|root)/[A-Za-z0-9._-]+/", txt)
+        for target in re.findall(r"\[[^\]]+\]\(([^)#]+)\)", txt):
+            if target.startswith(("http://", "https://", "mailto:")):
+                continue
+            assert (p.parent / target).resolve().is_file(), f"Broken link in {p.name}: {target}"

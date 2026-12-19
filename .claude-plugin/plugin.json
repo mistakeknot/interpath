@@ -18,6 +18,7 @@
     "beads"
   ],
   "skills": [
+    "./skills/aleph-artifacts",
     "./skills/artifact-gen"
   ],
   "commands": [
