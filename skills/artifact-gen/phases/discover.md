@@ -72,7 +72,7 @@ git tag --sort=-version:refname 2>/dev/null | head -5 || echo "tags: none"
 
 Check which companion plugins are installed:
 ```bash
-for companion in interphase interline interflux interwatch interdoc; do
+for companion in interphase interline pollard interwatch interdoc; do
     if ls ~/.claude/plugins/cache/*/${companion}/*/scripts/*.sh 2>/dev/null | head -1 >/dev/null 2>&1; then
         echo "${companion}: installed"
     else
